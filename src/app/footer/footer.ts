@@ -7,12 +7,12 @@ import { Component, signal } from '@angular/core';
   template: `
     <footer class="bg-gray-800 text-white py-4 flex justify-around px-4 items-center">
       <div class="container w-fit">
-        <span class="text-muted">© {{ currentYear }} My Company. All rights reserved.</span>
+        <span class="text-muted">© {{ currentYear }} zakariae bakkar. All rights reserved.</span>
       </div>
-      <div class="links">
-        <a href="#" class="text-gray-400 hover:text-white mx-2">Privacy Policy</a>
-        <a href="#" class="text-gray-400 hover:text-white mx-2">Terms of Service</a>
-        <a href="#" class="text-gray-400 hover:text-white mx-2">Contact Us</a>
+      <div class="links">\
+        <a href="#" class="text-gray-400 hover:text-white mx-2">tp1</a>
+        <a href="#" class="text-gray-400 hover:text-white mx-2">angular</a>
+        <a href="#" class="text-gray-400 hover:text-white mx-2">sanaa chakri</a>
       </div>
       <div>
         <p>{{ count() }}</p>
