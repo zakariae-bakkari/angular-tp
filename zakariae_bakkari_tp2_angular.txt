@@ -1,0 +1,43 @@
+Nom complet : Zakariae Bakkari
+Lien GitHub : https://github.com/zakariae-bakkari/angular-tp
+Lien de déploiement (Vercel) : https://zakariae-bakkari-angular-tp.vercel.app/
+
+--- QUESTIONS ET RÉPONSES (TP2 ANGULAR) ---
+
+### EXERCICE 1 & 3
+1. À quoi sert le tableau 'imports' dans un composant ?
+Réponse : Il permet de déclarer les outils (modules, directives, composants) dont le composant a besoin. Comme on est en "standalone", on n'a plus besoin d'un gros fichier central AppModule.
+
+2. Quel composant est le 'parent' ? Quel composant est 'l'enfant' ici ?
+Réponse : AppComponent est le parent. FormulaireContact et ListeContacts sont les enfants qu'il utilise dans son template.
+
+3. Pourquoi utilise-t-on $event dans (contactSauvegarde)="ajouterContact($event)" ?
+Réponse : $event est une variable magique d'Angular qui contient la donnée envoyée par l'enfant. Ici, c'est l'objet contact que l'on veut ajouter à la liste.
+
+### EXERCICE 2 (Data Binding)
+1. Que se passe-t-il si vous écrivez {{ prenom = 'Ali' }} dans le template ?
+Réponse : Angular va afficher une erreur. On ne peut pas faire d'affectation (changer une valeur) directement dans l'affichage {{ }}.
+
+2. Peut-on utiliser une boucle for dans une interpolation ? Pourquoi ?
+Réponse : Non. L'interpolation est faite pour afficher des valeurs simples. Pour boucler, on utilise des outils comme *ngFor ou le nouveau @for.
+
+3. Quelle est la différence entre {{ notes }} et {{ notes.length }} ?
+Réponse : {{ notes }} affiche tout le tableau brut, alors que {{ notes.length }} affiche juste le nombre d'éléments (plus utile pour l'utilisateur).
+
+### EXERCICE 4 (Lifecycle Hooks)
+1. Pourquoi ne doit-on PAS faire d'appel HTTP dans le constructor() ?
+Réponse : Parce que le constructeur est appelé trop tôt. À ce stade, les données envoyées par le parent (@Input) ne sont pas encore prêtes. Il faut attendre ngOnInit.
+
+2. Combien de fois ngOnChanges() est-il appelé lors du pré-remplissage initial ?
+Réponse : Il est appelé une seule fois au début, pour traiter les premières données reçues.
+
+3. Que se passerait-il si on oublie d'implémenter OnDestroy et qu'on a des subscriptions ?
+Réponse : On risque des fuites de mémoire. L'application continue de travailler pour rien sur un composant qui n'existe plus, ce qui finit par la ralentir.
+
+4. Dans quel ordre sont appelés les hooks au chargement initial de la page ?
+Réponse : D'abord le constructor (création), puis ngOnChanges (entrées), ensuite ngOnInit (initialisation) et enfin ngAfterViewInit (vue prête).
+
+### EXERCICE 5 (Fonctionnalités Avancées)
+- **Suppression** : Mise en place d'un bouton de suppression avec confirmation via @Output pour avertir le parent.
+- **Recherche** : Ajout d'un filtre dynamique en temps réel utilisant un getter et ngModel pour filtrer le tableau de contacts.
+- **Statistiques** : Utilisation de getters dans AppComponent pour afficher un message de statut dynamique (ex: "Carnet vide", "1 contact", etc.).
