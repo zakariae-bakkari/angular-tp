@@ -1,24 +1,6 @@
-<div style="background-color: #1a1a2e; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-  <h2 style="margin: 0;color: white;">Zakariae Bakkari</h2>
-  <p style="margin: 5px 0 0 0;">TP 2 : Data Binding, Signals & Lifecycle Hooks</p>
-</div>
+<nav>
+  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
+  <a routerLink="/cours2" routerLinkActive="active">cours2</a>
+</nav>
 
-<h4><b>PARENT : AppComponent</b></h4>
-<header>
-  <h1>🔍 Gestionnaire de Contacts</h1>
-  <span><b>Statut : </b>{{ messageStatut }}</span>
-</header>
-
-<hr>
-<h4><b>EXERCICE 5 — Fonctionnalités Avancées (Partie C : Stats)</b></h4>
-<p>Nombre total : {{ contacts.length }}</p>
-
-<hr>
-<app-formulaire-contact (contactSauvegarde)="ajouterContact($event)"></app-formulaire-contact>
-
-<hr>
-
-<app-liste-contacts 
-  [contacts]="contacts" 
-  (contactSupprime)="supprimerContact($event)">
-</app-liste-contacts>
+<router-outlet></router-outlet>
