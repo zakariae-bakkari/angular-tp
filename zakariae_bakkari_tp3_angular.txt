@@ -1,6 +1,6 @@
 Nom complet : Zakariae Bakkari
-Lien GitHub : https://github.com/zakariae-bakkari/angular-tp
-Lien de déploiement (Vercel) : https://zakariae-bakkari-angular-tp.vercel.app/
+Lien GitHub : https://github.com/zakariae-bakkari/angular-tp/tree/tp3
+Lien de déploiement (Vercel) : https://angular-8lw1jtbqv-zakariaes-projects-74d99c7c.vercel.app/
 
 
 ### EXERCICE 1 (Directives Structurelles)
