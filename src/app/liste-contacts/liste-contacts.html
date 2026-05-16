@@ -1,30 +1,116 @@
-<h4><b>EXERCICE 3 — Communication @Input() (Enfant: Liste)</b></h4>
 <div>
-  <h2>Liste des Contacts ({{ contacts.length }})</h2>
+  <h2>Contacts ({{ contacts.length }})</h2>
 
-  <hr />
-  <h4><b>EXERCICE 4 — Lifecycle Hooks (Stats)</b></h4>
-  <p *ngIf="nombreAjouts > 0">
-    {{ nombreAjouts }} contact(s) ajouté(s) depuis le chargement
-  </p>
-  <small>Liste chargée à : {{ dateChargement }}</small>
+  <!-- Boutons filtre (Event Binding) -->
+  <button (click)="filtreActif = null">Tous ({{ contacts.length }})</button>
+  <button (click)="filtreActif = true">Actifs</button>
+  <button (click)="filtreActif = false">Inactifs</button>
 
-  <hr>
-  <h4><b>EXERCICE 5 — Fonctionnalités Avancées (Partie B : Recherche)</b></h4>
-  <input [(ngModel)]="recherche" placeholder="🔍 Rechercher un contact...">
-  <p><b>Résultat(s) : </b>{{ contactsFiltres.length }}</p>
+  <!-- @if : message si liste vide -->
+  @if (contactsFiltres.length === 0) {
+    <p>Aucun contact dans cette catégorie.</p>
+  }
 
-  <!-- Message si liste vide -->
-  <p *ngIf="contacts.length === 0">Aucun contact pour le moment.</p>
+  <!-- @if / @else if / @else -->
+  @if (contacts.length > 10) {
+    <p>🚀 Carnet bien rempli !</p>
+  } @else if (contacts.length > 0) {
+    <p>📂 {{ contacts.length }} contact(s) enregistré(s)</p>
+  } @else {
+    <p>⚠️ Le carnet est vide.</p>
+  }
 
-  <!-- Affichage si liste non vide -->
-  <ul *ngIf="contactsFiltres.length > 0">
-    <li *ngFor="let c of contactsFiltres; let i = index">
-      <span>{{ i + 1 }}.</span>
-      <strong> {{ c.nom }} </strong>
-      — {{ c.email }}
-      <small *ngIf="c.telephone"> | {{ c.telephone }}</small>
-      <button (click)="supprimer(c)" style="margin-left: 10px;">❌ Supprimer</button>
-    </li>
+  <!-- @for avec variables $index, $first, $last, $even, $count -->
+  <ul>
+    @for (
+      c of contactsFiltres;
+      track c.email;
+      let i = $index;
+      let first = $first;
+      let last = $last
+    ) {
+      <li
+        [ngClass]="{
+          'contact-actif': c.actif,
+          'contact-inactif': !c.actif,
+          'top-score': c.score >= 16,
+          'premier-item': first,
+        }"
+        appSurvol
+        appHighlight
+        [isActive]="c.actif"
+      >
+        <!-- Numéro de ligne -->
+        <span>{{ i + 1 }}. </span>
+
+        <!-- Nom et email avec pipes -->
+        <strong>{{ c.nom | uppercase }}</strong> —
+        <em>{{ c.email | slice: 0 : 20 }}</em>
+
+        <!-- Role avec @switch -->
+        @switch (c.role) {
+          @case ('admin') {
+            <span> 🛡️ Admin</span>
+          }
+          @case ('user') {
+            <span> 👤 Utilisateur</span>
+          }
+          @case ('guest') {
+            <span> 👁️ Visiteur</span>
+          }
+          @default {
+            <span>❓ Rôle inconnu</span>
+          }
+        }
+
+        <!-- Indicateur actif/inactif -->
+        @if (c.actif) {
+          <span> ✅ Actif</span>
+        } @else {
+          <span> ❌ Inactif</span>
+        }
+
+        <!-- Marqueur premier/dernier -->
+        @if (first) {
+          <small> (Premier)</small>
+        }
+        @if (last) {
+          <small> (Dernier)</small>
+        }
+
+        <!-- Score et Mention -->
+        <br />
+        <span>Score : {{ c.score | number: '1.1-1' }}/20 </span>
+        <span>({{ c.score / 20 | percent: '1.0-0' }}) </span>
+        <strong>{{ c.score | mention }}</strong>
+
+        <!-- Initiales (Custom Pipe) -->
+        <span> | Initiales : {{ c.nom | initiales }}</span>
+
+        <!-- Actions -->
+        <button (click)="toggleActif(c.email)">Changer Statut</button>
+        <button (click)="supprimer(c.email)">Supprimer</button>
+      </li>
+    } @empty {
+      <li>Aucun résultat pour ce filtre.</li>
+    }
   </ul>
+
+  <!-- Bonus : @for avec $even/$odd pour lignes alternées -->
+  <table border="1">
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Score</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (c of contacts; track c.email; let pair = $even) {
+        <tr [style.background]="pair ? '#F5F5F5' : '#FFFFFF'">
+          <td>{{ c.nom }}</td>
+          <td>{{ c.score }}/20</td>
+        </tr>
+      }
+    </tbody>
+  </table>
 </div>

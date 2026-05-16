@@ -1,33 +1,44 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Contact } from './contact.interface';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ContactService {
-  contacts = signal<Contact[]>([
-    { nom: 'Ali Benali', email: 'ali@example.com', telephone: '0600000001' },
-    { nom: 'Sara Alami', email: 'sara@example.com', telephone: '0600000002' },
-  ]);
+  private contacts: Contact[] = [
+    { nom: 'Ahmed Benali', email: 'ahmed@ma', actif: true, score: 16, role: 'admin' },
+    { nom: 'Sara Alami', email: 'sara@ma', actif: false, score: 8, role: 'user' },
+    { nom: 'Omar Tazi', email: 'omar@ma', actif: true, score: 18, role: 'admin' },
+    { nom: 'Laila Rami', email: 'laila@ma', actif: true, score: 11, role: 'guest' },
+  ];
 
-  constructor() {
-    console.log('ContactService initialisé avec', this.contacts().length, 'contacts');
+  getAll(): Contact[] {
+    return this.contacts;
   }
 
-  addContact(contact: Contact): void {
-    this.contacts.set([...this.contacts(), contact]);
-    console.log('Contact ajouté :', contact);
+  getActifs(): Contact[] {
+    return this.contacts.filter((c) => c.actif);
   }
 
-  removeContact(contact: Contact): void {
-    this.contacts.set(this.contacts().filter((c) => c !== contact));
-    console.log(`Contact supprimé. Reste : ${this.contacts().length}`);
+  getByRole(role: string): Contact[] {
+    return this.contacts.filter((c) => c.role === role);
   }
 
-  getMessageStatut(): string {
-    const count = this.contacts().length;
-    if (count === 0) return 'Carnet vide';
-    if (count === 1) return '1 contact';
-    return `${count} contacts`;
+  getScoreMoyen(): number {
+    if (this.contacts.length === 0) return 0;
+    return Math.round(this.contacts.reduce((s, c) => s + c.score, 0) / this.contacts.length);
+  }
+
+  ajouter(contact: Contact): void {
+    this.contacts.push(contact);
+  }
+
+  supprimer(email: string): void {
+    this.contacts = this.contacts.filter((c) => c.email !== email);
+  }
+
+  toggleActif(email: string): void {
+    const contact = this.contacts.find((c) => c.email === email);
+    if (contact) contact.actif = !contact.actif;
   }
 }

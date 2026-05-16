@@ -1,0 +1,65 @@
+Nom complet : Zakariae Bakkari
+Lien GitHub : https://github.com/zakariae-bakkari/angular-tp
+Lien de déploiement (Vercel) : https://zakariae-bakkari-angular-tp.vercel.app/
+
+
+### EXERCICE 1 (Directives Structurelles)
+1. Quelle est la différence entre @if (condition) { } et *ngIf dans le template ?
+Réponse : @if est la nouvelle syntaxe de contrôle de flux (Control Flow) introduite dans Angular 17. Elle est plus performante, plus lisible, et ne nécessite plus l'import de CommonModule. *ngIf est l'ancienne directive structurelle.
+
+2. Pourquoi faut-il obligatoirement track dans @for ? Quel problème évite-t-on ?
+Réponse : track est obligatoire pour aider Angular à identifier chaque élément de manière unique. Cela permet d'optimiser le rendu en ne mettant à jour que les éléments modifiés au lieu de recréer toute la liste dans le DOM.
+
+3. Quelles sont les 6 variables spéciales disponibles dans @for ?
+Réponse : Les variables sont : $index, $first, $last, $even, $odd et $count.
+
+4. Peut-on imbriquer un @if dans un @for ? Et un @for dans un @if ?
+Réponse : Oui, l'imbrication est totalement possible et courante (ex: un @if pour filtrer l'affichage à l'intérieur d'une boucle @for).
+
+### EXERCICE 2 (Directives d'Attribut)
+1. Quelle est la différence entre [class.active]="condition" et [ngClass]="{'active': condition}" ?
+Réponse : [class.active] gère une seule classe CSS, tandis que [ngClass] permet de gérer plusieurs classes simultanément via un objet ou une expression complexe.
+
+2. Pourquoi ngStyle est-il préféré à [style.xxx] quand on veut modifier plusieurs propriétés CSS ?
+Réponse : Car ngStyle permet de définir un groupe de styles en une seule fois (via un objet), ce qui est plus propre que d'avoir plusieurs [style.xxx] séparés dans le tag HTML.
+
+3. Comment faire en sorte qu'une classe soit appliquée uniquement sur les lignes paires ?
+Réponse : On utilise la variable $even du @for : [class.ma-classe]="$even".
+
+### EXERCICE 3 & 4 (Directives & Pipes)
+1. Quelle est la différence entre @HostListener et (click) dans un template ?
+Réponse : (click) écoute un événement sur un élément spécifique du template. @HostListener est utilisé dans une directive pour écouter les événements sur l'élément "hôte" (celui qui porte la directive).
+
+2. Pourquoi utiliser @HostBinding plutôt que el.nativeElement.style directement ?
+Réponse : @HostBinding est plus "Angular-way" (déclaratif). Il évite de manipuler directement le DOM, ce qui est plus sûr, plus testable et mieux géré par le moteur de détection de changements.
+
+3. Comment passer plusieurs paramètres à une directive via @Input() ?
+Réponse : En déclarant plusieurs propriétés avec le décorateur @Input() dans la classe de la directive.
+
+4. Peut-on appliquer plusieurs directives sur le même élément HTML ?
+Réponse : Oui, un élément HTML peut porter plusieurs directives Angular sans problème.
+
+1. Un pipe modifie-t-il la valeur originale dans le composant ? Pourquoi ?
+Réponse : Non, un pipe ne transforme que l'affichage visuel dans le template. La donnée source reste intacte dans la classe du composant.
+
+2. Quelle est la différence entre un pipe pur et un pipe impure en Angular ?
+Réponse : Un pipe pur n'est recalculé que si son entrée change. Un pipe impure est recalculé à chaque cycle de détection, ce qui peut ralentir l'application.
+
+3. Comment passer plusieurs paramètres à un pipe ? Donnez un exemple.
+Réponse : On utilise le symbole ":" plusieurs fois. Exemple : {{ montant | currency:'EUR':true:'1.2-2' }}.
+
+4. Peut-on utiliser un pipe dans une condition @if ? Comment ?
+Réponse : Oui. Exemple : @if ((nom | slice:0:1) === 'A').
+
+### EXERCICE 5 (Services & DI)
+1. Pourquoi utilise-t-on private dans constructor(private contactService: ContactService) ?
+Réponse : C'est un raccourci TypeScript qui déclare la propriété et l'initialise automatiquement avec l'instance injectée par Angular.
+
+2. Que se passerait-il si on avait TWO instances du ContactService ? Quel problème ?
+Réponse : Les données ne seraient plus synchronisées. Si un composant modifie la liste, l'autre ne verrait pas le changement car il utiliserait une instance (et donc une liste) différente.
+
+3. Quelle est la différence entre providedIn: 'root' et providedIn: 'any' ?
+Réponse : 'root' garantit un singleton unique pour toute l'application. 'any' crée une instance par module chargé de manière asynchrone (lazy-loaded).
+
+4. Peut-on injecter un service dans un autre service ? Comment ?
+Réponse : Oui, en l'injectant simplement via le constructeur du service de destination (comme on le fait dans un composant).

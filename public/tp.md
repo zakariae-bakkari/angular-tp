@@ -34,7 +34,6 @@
 
 ###### ✅ Appliquer les bonnes pratiques Angular (nettoyage mémoire, structure)
 
-
 ### Création du projet Angular
 
 ###### Ouvrez un terminal et exécutez les commandes suivantes :
@@ -83,7 +82,6 @@
 
 ###### └── liste-contacts.component.html
 
-
 ## 🎯 EXERCICE 1 — Composants
 
 ### Exercice 1 — Composants 🧩 20 min
@@ -95,6 +93,7 @@
 ```
 Chaque composant déclare dans son tableau imports tout ce dont il a besoin (FormsModule, autres
 ```
+
 ###### composants...).
 
 ### Partie A — Analyser un composant existant
@@ -146,6 +145,7 @@ Chaque composant déclare dans son tableau imports tout ce dont il a besoin (For
 ```
 templateUrl: './formulaire-contact.html',
 ```
+
 ###### styleUrl: './formulaire-contact.css',
 
 ###### })
@@ -157,7 +157,6 @@ templateUrl: './formulaire-contact.html',
 ###### version: string = 'Angular 20';
 
 ###### }
-
 
 ##### Créer le template de base
 
@@ -186,6 +185,7 @@ templateUrl: './formulaire-contact.html',
 ```
 import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 ```
+
 ###### @Component({
 
 ###### selector: 'app-root',
@@ -213,7 +213,6 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 ###### 'Gestionnaire de Contacts' (titre de App)
 
 ###### 'Formulaire de contact' et 'Version : Angular 21' (depuis FormulaireContact)
-
 
 ## 🎯 EXERCICE 2 — Les 4 types de Data Binding
 
@@ -284,7 +283,6 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 ###### <p>Date : {{ dateAujourdhui }}</p>
 
 ###### </section>
-
 
 ###### Questions de réflexion (2/A)
 
@@ -363,7 +361,6 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 ###### if (this.compteur > 0) this.compteur--;
 
 ###### }
-
 
 ###### reinitialiser(): void {
 
@@ -451,7 +448,6 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 
 ###### <h3>Two-Way Binding — Aperçu en temps réel</h3>
 
-
 ###### <input [(ngModel)]="nom" placeholder="Nom complet">
 
 ###### <input [(ngModel)]="email" type="email" placeholder="Adresse email">
@@ -474,7 +470,7 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 
 ###### <!-- Bonus : afficher uniquement si nom rempli -->
 
-###### <p *ngIf="nom.length > 0">
+###### <p \*ngIf="nom.length > 0">
 
 ###### Bonjour {{ nom }}, votre saisie est en cours!
 
@@ -491,7 +487,6 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 ###### Le compteur s'incrémente/décrémente au clic.
 
 ###### L'image se charge depuis l'URL définie dans le composant.
-
 
 ## 🎯 EXERCICE 3 — Communication @Input / @Output
 
@@ -573,7 +568,6 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 
 ###### telephone: this.telephone
 
-
 ###### });
 
 ###### // Réinitialiser le formulaire
@@ -598,15 +592,15 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 
 ###### <h2>Ajouter un Contact</h2>
 
-###### <input [(ngModel)]="nom" placeholder="Nom complet *">
+###### <input [(ngModel)]="nom" placeholder="Nom complet \*">
 
-###### <input [(ngModel)]="email" type="email" placeholder="Email *">
+###### <input [(ngModel)]="email" type="email" placeholder="Email \*">
 
 ###### <input [(ngModel)]="telephone" placeholder="Téléphone">
 
 ###### <!-- Aperçu conditionnel -->
 
-###### <div *ngIf="nom">
+###### <div \*ngIf="nom">
 
 ###### <strong>Aperçu :</strong> {{ nom }} — {{ email }}
 
@@ -662,10 +656,9 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 
 ###### <h2>Liste des Contacts ({{ contacts.length }})</h2>
 
-
 ###### <!-- Message si liste vide -->
 
-###### <p *ngIf="contacts.length === 0">
+###### <p \*ngIf="contacts.length === 0">
 
 ###### Aucun contact pour le moment.
 
@@ -673,9 +666,9 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 
 ###### <!-- Affichage si liste non vide -->
 
-###### <ul *ngIf="contacts.length > 0">
+###### <ul \*ngIf="contacts.length > 0">
 
-###### <li *ngFor="let c of contacts; let i = index">
+###### <li \*ngFor="let c of contacts; let i = index">
 
 ###### <span>{{ i + 1 }}.</span>
 
@@ -683,7 +676,7 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 
 ###### — {{ c.email }}
 
-###### <small *ngIf="c.telephone"> | {{ c.telephone }}</small>
+###### <small \*ngIf="c.telephone"> | {{ c.telephone }}</small>
 
 ###### </li>
 
@@ -725,7 +718,7 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 
 ###### <!-- Message si liste vide -->
 
-###### <p *ngIf="contacts.length === 0">
+###### <p \*ngIf="contacts.length === 0">
 
 ###### Aucun contact pour le moment.
 
@@ -733,9 +726,9 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 
 ###### <!-- Affichage si liste non vide -->
 
-###### <ul *ngIf="contacts.length > 0">
+###### <ul \*ngIf="contacts.length > 0">
 
-###### <li *ngFor="let c of contacts; let i = index">
+###### <li \*ngFor="let c of contacts; let i = index">
 
 ###### <span>{{ i + 1 }}.</span>
 
@@ -743,7 +736,7 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 
 ###### — {{ c.email }}
 
-###### <small *ngIf="c.telephone"> | {{ c.telephone }}</small>
+###### <small \*ngIf="c.telephone"> | {{ c.telephone }}</small>
 
 ###### </li>
 
@@ -762,7 +755,6 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 ###### this.mesContacts.push(contact);
 
 ###### console.log('Contact ajouté :', contact);
-
 
 ###### }
 
@@ -789,7 +781,6 @@ import { FormulaireContact } from './formulaire-contact/formulaire-contact';
 ###### 3. Pourquoi utilise-t-on $event dans (contactSauvegarde)="ajouterContact($event)"?
 
 ###### 4. Que se passe-t-il si l'on passe [contacts]="[]" au composant liste?
-
 
 ## 🎯 EXERCICE 4 — Lifecycle Hooks
 
@@ -879,7 +870,6 @@ ngOnDestroy() (^) OnDestroy Avant destruction Unsubscribe, libérer
 
 ###### }
 
-
 ###### // ngOnDestroy : libérer les ressources
 
 ###### ngOnDestroy(): void {
@@ -948,7 +938,7 @@ ngOnDestroy() (^) OnDestroy Avant destruction Unsubscribe, libérer
 
 ###### <!-- Ajouter dans liste-contacts.component.html -->
 
-###### <p *ngIf="nombreAjouts > 0">
+###### <p \*ngIf="nombreAjouts > 0">
 
 ###### {{ nombreAjouts }} contact(s) ajouté(s) depuis le chargement
 
@@ -957,7 +947,6 @@ ngOnDestroy() (^) OnDestroy Avant destruction Unsubscribe, libérer
 ###### <small>Liste chargée à : {{ dateChargement }}</small>
 
 ### Partie C — Pré-remplir la liste avec ngOnInit dans AppComponent
-
 
 ###### Dans AppComponent, utilisez ngOnInit pour initialiser des contacts de démo :
 
@@ -1021,7 +1010,6 @@ ngOnDestroy() (^) OnDestroy Avant destruction Unsubscribe, libérer
 
 ###### 4. Dans quel ordre sont appelés les hooks au chargement initial de la page?
 
-
 ## 🎯 EXERCICE 5 — Fonctionnalités Avancées
 
 ### Exercice 5 — Améliorations et bonnes pratiques 🧩 20 min
@@ -1036,7 +1024,7 @@ ngOnDestroy() (^) OnDestroy Avant destruction Unsubscribe, libérer
 
 ###### supprimerContact(index: number): void {
 
-###### this.mesContacts = this.mesContacts.filter((_, i) => i !== index);
+###### this.mesContacts = this.mesContacts.filter((\_, i) => i !== index);
 
 ###### console.log(`Contact ${index} supprimé. Reste : ${this.mesContacts.length}`);
 
@@ -1072,7 +1060,7 @@ ngOnDestroy() (^) OnDestroy Avant destruction Unsubscribe, libérer
 
 ###### <!-- liste-contacts.component.html -->
 
-###### <li *ngFor="let c of contacts; let i = index">
+###### <li \*ngFor="let c of contacts; let i = index">
 
 ###### {{ i+1 }}. <strong>{{ c.nom }}</strong> — {{ c.email }}
 
@@ -1102,7 +1090,6 @@ ngOnDestroy() (^) OnDestroy Avant destruction Unsubscribe, libérer
 
 ###### );
 
-
 ###### }
 
 ###### <!-- liste-contacts.component.html -->
@@ -1115,7 +1102,7 @@ ngOnDestroy() (^) OnDestroy Avant destruction Unsubscribe, libérer
 
 ###### <!-- Utiliser contactsFiltres au lieu de contacts dans *ngFor -->
 
-###### <li *ngFor="let c of contactsFiltres; let i = index">
+###### <li \*ngFor="let c of contactsFiltres; let i = index">
 
 ###### ...
 
@@ -1126,6 +1113,7 @@ ngOnDestroy() (^) OnDestroy Avant destruction Unsubscribe, libérer
 ```
 Comme vous ajoutez [(ngModel)] dans ListeContactsComponent, il faut ajouter FormsModule dans son
 ```
+
 ###### tableau imports!
 
 ###### imports: [CommonModule, FormsModule]
@@ -1162,7 +1150,6 @@ Comme vous ajoutez [(ngModel)] dans ListeContactsComponent, il faut ajouter Form
 
 ###### </header>
 
-
 ## 🎯 EXERCICE 6 — Application complète
 
 ### Exercice 6 — Projet final — Gestion de Contacts 🧩 20 min
@@ -1187,9 +1174,9 @@ Comme vous ajoutez [(ngModel)] dans ListeContactsComponent, il faut ajouter Form
 
 ###### Ajoutez dans src/styles.css pour un rendu minimal propre :
 
-###### /* styles.css */
+###### /_ styles.css _/
 
-###### * { box-sizing: border-box; font-family: Arial, sans-serif; }
+###### \* { box-sizing: border-box; font-family: Arial, sans-serif; }
 
 ###### body { margin: 0; padding: 20px; background: #f0f2f5; }
 
@@ -1245,7 +1232,6 @@ Comme vous ajoutez [(ngModel)] dans ListeContactsComponent, il faut ajouter Form
 
 ###### }
 
-
 ### Checklist de vérification finale
 
 ###### ✓ Critère de validation
@@ -1274,7 +1260,6 @@ Comme vous ajoutez [(ngModel)] dans ListeContactsComponent, il faut ajouter Form
 
 ###### ☐ La suppression d'un contact fonctionne avec confirmation
 
-
 ## 🎯 Erreurs fréquentes et solutions
 
 ###### ❌ Erreur rencontrée 🎯 Cause ✅ Solution
@@ -1291,7 +1276,7 @@ $event non reçu (^) Mauvaise syntaxe d'écoute **Vérifier (event)="fn($event)"
 @Input vide au chargement (^) Accès dans constructor() **Déplacer dans ngOnInit()**
 Liste non mise à jour (^) Utilisation de .push() **Utiliser [...tableau, item]**
 ngOnInit non appelé (^) Interface non implementée **Ajouter implements OnInit**
-Fuite mémoire (Observable) (^) Pas d'unsubscribe() **Implémenter ngOnDestroy()**
+Fuite mémoire (Observable) (^) Pas d'unsubscribe() **Implémenter ngOnDestroy()\*\*
 
 ## 🎯 Récapitulatif — Ce que vous avez pratiqué
 
@@ -1308,5 +1293,3 @@ Fuite mémoire (Observable) (^) Pas d'unsubscribe() **Implémenter ngOnDestroy()
 ###### 5 Avancé^ Suppression, recherche, propriétés calculées (getter)^
 
 ###### 6 Projet final Assemblage complet, CSS, architecture en composants
-
-
