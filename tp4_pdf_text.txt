@@ -1,0 +1,955 @@
+--- Page 1 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 1 
+ 
+A 
+ANGULAR 20 
+TP 4 — Routage & Navigation 
+ 
+ 
+🎯 Compétences couvertes : 
+🗺️  Routage SPA — Concept, avantages, architecture 
+🗺️  Configuration — app.routes.ts, provideRouter, redirectTo, wildcard ** 
+🗺️  RouterOutlet — Zone d'affichage dynamique des composants 
+🗺️  RouterLink & RouterLinkActive — Navigation sans rechargement 
+🗺️  Routes avec paramètres — /produits/:id, ActivatedRoute, snapshot 
+🗺️  Navigation programmée — Router.navigate(), queryParams 
+🗺️  Routes imbriquées — Children, Lazy Loading 
+🗺️  Guards — canActivate, AuthService, protection de routes 
+ 
+🎯 Objectifs pédagogiques 
+À la fin de ce TP, vous serez capables de construire une application Angular multi-vues complète avec 
+navigation, routes paramétrées, navigation programmée et protection des routes par Guards. 
+ 
+✅ Configurer les routes dans app.routes.ts avec redirectTo, pathMatch et wildcard ** 
+✅ Utiliser <router-outlet> pour afficher le composant correspondant à l'URL active 
+✅ Créer une barre de navigation avec RouterLink et RouterLinkActive 
+✅ Définir des routes avec paramètres (/produits/:id) et les lire avec ActivatedRoute 
+✅ Naviguer par programmation avec Router.navigate() après un événement 
+✅ Implémenter des routes imbriquées (children) avec un sous-outlet 
+✅ Créer et appliquer un Guard canActivate pour protéger une route admin 
+ 
+--- Page 2 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 2 
+ 
+🛠️ Mise en oeuvre 
+Étape 1 — Créer le projet et générer les composants 
+# Créer le projet avec le routage activé 
+ng new catalogue-app   
+cd catalogue-app 
+ 
+# Pages principales 
+ng generate component pages/accueil 
+ng generate component pages/produits 
+ng generate component pages/detail-produit 
+ng generate component pages/contact 
+ng generate component pages/login 
+ng generate component pages/admin 
+ng generate component pages/page-introuvable 
+ 
+# Composants partagés 
+ng generate component shared/navbar 
+ 
+# Service et Guard 
+ng generate service    produit 
+ng generate service    auth 
+ng generate guard      auth 
+ 
+# Lancer l'application 
+ng serve --open 
+ 
+Structure du projet à obtenir 
+src/app/ 
+├── app.routes.ts             ← Configuration centrale des routes 
+├── app.config.ts             ← provideRouter(routes) 
+├── app.component.ts          ← RouterOutlet + Navbar 
+├── shared/ 
+│   └── navbar/navbar.component   ← RouterLink + RouterLinkActive 
+├── pages/ 
+│   ├── accueil/                  ← Page d'accueil 
+│   ├── produits/                 ← Liste avec liens vers détail 
+│   ├── detail-produit/           ← ActivatedRoute — lit :id 
+│   ├── contact/                  ← Formulaire + Router.navigate() 
+│   ├── login/                    ← Formulaire de connexion 
+│   ├── admin/                    ← Protégée par authGuard 
+│   └── page-introuvable/         ← Page 404 (wildcard **) 
+├── produit.service.ts         ← Données produits 
+├── auth.service.ts            ← État de connexion 
+└── auth.guard.ts              ← canActivate 
+  
+--- Page 3 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 3 
+🎯 EXERCICE 1 — Configuration des Routes & RouterOutlet 
+Exercice 1  — Mise en place du routage  🗺️ 20 min 
+Objectif : Configurer app.routes.ts, activer le routeur et afficher les composants via <router -outlet> 
+ 
+ 
+Les 4 étapes du routage Angular 
+1. Définir les routes     → app.routes.ts (tableau Routes[]) 
+2. Activer le routeur    → app.config.ts (provideRouter(routes)) 
+3. Ajouter le outlet     → app.component.html (<router-outlet>) 
+4. Créer les liens       → navbar.component.html (routerLink) 
+ 
+Partie A — Définir les routes dans app.routes.ts 
+Remplacez le contenu de src/app/app.routes.ts par la configuration complète : 
+// app.routes.ts 
+import { Routes } from '@angular/router'; 
+import { AccueilComponent }         from './pages/accueil/accueil.component'; 
+import { ProduitsComponent }        from './pages/produits/produits.component'; 
+import { DetailProduitComponent }   from './pages/detail-produit/detail-
+produit.component'; 
+import { ContactComponent }         from './pages/contact/contact.component'; 
+import { LoginComponent }           from './pages/login/login.component'; 
+import { AdminComponent }           from './pages/admin/admin.component'; 
+import { PageIntrouvableComponent } from './pages/page-introuvable/page-
+introuvable.component'; 
+import { authGuard }                from './auth.guard'; 
+ 
+export const routes: Routes = [ 
+  // Redirection racine vers /accueil 
+  { path: '',         redirectTo: 'accueil', pathMatch: 'full' }, 
+ 
+  // Routes principales 
+  { path: 'accueil',  component: AccueilComponent  }, 
+  { path: 'produits', component: ProduitsComponent }, 
+  { path: 'contact',  component: ContactComponent  }, 
+  { path: 'login',    component: LoginComponent    }, 
+ 
+  // Route avec paramètre dynamique :id 
+  { path: 'produits/:id', component: DetailProduitComponent }, 
+ 
+  // Route protégée par un Guard 
+  { path: 'admin', component: AdminComponent, 
+    canActivate: [authGuard] }, 
+ 
+  // Wildcard — TOUJOURS EN DERNIER ! 
+  { path: '**', component: PageIntrouvableComponent }, 
+]; 
+ 
+ 
+--- Page 4 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 4 
+ 
+🎯 Règle fondamentale — Ordre des routes 
+Angular évalue les routes de HAUT en BAS et prend la PREMIÈRE correspondance.  
+Les routes spécifiques (/produits/:id) DOIVENT être avant les routes générales.  
+Le wildcard ** doit TOUJOURS être en dernier (sinon il intercepte tout !) 
+ 
+Partie B — Vérifier app.config.ts 
+Angular CLI génère automatiquement ce fichier. Vérifiez que provideRouter est présent : 
+// app.config.ts 
+import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core'; 
+import { provideRouter, withComponentInputBinding } from '@angular/router'; 
+import { routes } from './app.routes'; 
+ 
+export const appConfig: ApplicationConfig = { 
+  providers: [ 
+    provideZonelessChangeDetection(),                   // v21 : zoneless par defaut 
+    provideRouter(routes, withComponentInputBinding()),    // route params en signals 
+  ] 
+}; 
+ 
+Partie C — Ajouter <router-outlet> dans AppComponent 
+Modifiez app.component.ts pour inclure le RouterOutlet et la Navbar : 
+// app.component.ts 
+import { Component } from '@angular/core'; 
+import { RouterOutlet } from '@angular/router'; 
+import { NavbarComponent } from './shared/navbar/navbar.component'; 
+ 
+@Component({ 
+  selector: 'app-root', 
+  standalone: true, 
+  imports: [ 
+    RouterOutlet,    // OBLIGATOIRE pour <router-outlet> 
+    NavbarComponent, // Barre de nav toujours visible 
+  ], 
+  template: ` 
+    <!-- La navbar est fixe, toujours visible --> 
+    <app-navbar></app-navbar> 
+ 
+    <!-- Zone d'affichage dynamique : change selon l'URL --> 
+    <main class="contenu-principal"> 
+      <router-outlet></router-outlet> 
+    </main> 
+  ` 
+}) 
+export class AppComponent {} 
+ 
+ 
+ 
+ 
+--- Page 5 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 5 
+ 
+Partie D — Contenu minimal de chaque composant-page 
+Donnez un contenu simple à chaque page pour pouvoir tester la navigation : 
+// accueil.component.ts 
+@Component({ standalone: true, 
+  template: ` 
+    <h1>🏠 Bienvenue sur CatalogueApp !</h1> 
+    <p>Navigation Angular 21 — Séance 4</p> 
+  ` 
+}) 
+export class AccueilComponent {} 
+ 
+// produits.component.ts — provisoire (complété en Exercice 2) 
+@Component({ standalone: true, 
+  template: `<h1>🏠 Liste des Produits</h1><p>Contenu à venir...</p>` 
+}) 
+export class ProduitsComponent {} 
+ 
+// page-introuvable.component.ts 
+@Component({ standalone: true, 
+  template: ` 
+    <h1>🏠 404 — Page introuvable</h1> 
+    <p>L'URL demandée n'existe pas.</p> 
+    <a routerLink="/accueil">Retour à l'accueil</a> 
+  ` 
+}) 
+export class PageIntrouvableComponent {} 
+ 
+✅ Résultat attendu 
+http://localhost:4200/ redirige automatiquement vers /accueil. 
+Taper /n-importe-quoi dans l'URL affiche la page 404. 
+La console Angular ne montre aucune erreur. 
+ 
+Questions de compréhension (1) 
+1. Que fait pathMatch: 'full' ? Que se passerait-il sans cet attribut ? 
+2. Pourquoi faut-il importer RouterOutlet dans imports:[] du composant ? 
+3. Peut-on avoir plusieurs <router-outlet> dans la même application ? 
+4. Que se passe-t-il si on ne met pas la route ** en dernier ? 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+  
+--- Page 6 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 6 
+🎯 EXERCICE 2 — RouterLink, RouterLinkActive & Navbar 
+Exercice 2  — Navigation dans les templates  🗺️ 15 min 
+Objectif : Créer une barre de navigation avec mise en évidence du lien actif 
+ 
+ 
+Rappel — Ne JAMAIS utiliser href pour la navigation interne Angular 
+<a href="/produits">  → RECHARGE toute la page, perd les données en mémoire ❌ 
+<a routerLink="/produits">  → Navigation instantanée, SPA propre ✅ 
+ 
+Partie A — Créer la NavbarComponent 
+// navbar.component.ts 
+import { Component } from '@angular/core'; 
+import { RouterLink, RouterLinkActive } from '@angular/router'; 
+ 
+@Component({ 
+  selector: 'app-navbar', 
+  standalone: true, 
+  imports: [RouterLink, RouterLinkActive], // Les deux sont nécessaires 
+  templateUrl: './navbar.component.html', 
+  styleUrl: './navbar.component.css', 
+}) 
+export class NavbarComponent {} 
+ 
+Template de la navbar 
+<!-- navbar.component.html --> 
+<nav class="navbar"> 
+  <span class="logo">🏠 CatalogueApp</span> 
+ 
+  <!-- routerLink : navigation sans rechargement --> 
+  <!-- routerLinkActive : ajoute la classe 'actif' sur le lien de la page active --> 
+  <a routerLink="/accueil" 
+     routerLinkActive="actif" 
+     [routerLinkActiveOptions]="{exact: true}"> 
+    🏠 Accueil 
+  </a> 
+ 
+  <a routerLink="/produits" 
+     routerLinkActive="actif"> 
+    🏠 Produits 
+  </a> 
+ 
+  <a routerLink="/contact" 
+     routerLinkActive="actif"> 
+    🏠 Contact 
+  </a> 
+ 
+  <a routerLink="/admin" 
+     routerLinkActive="actif"> 
+    🏠 Admin 
+--- Page 7 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 7 
+  </a> 
+ 
+  <a routerLink="/login" 
+     routerLinkActive="actif"> 
+    🏠 Connexion 
+  </a> 
+</nav> 
+ 
+CSS de la navbar 
+/* navbar.component.css */ 
+.navbar { 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+  background: #1A1A2E; 
+  padding: 12px 24px; 
+} 
+ 
+.logo { 
+  font-weight: bold; 
+  color: #DD0031; 
+  margin-right: auto; 
+  font-size: 18px; 
+} 
+ 
+a { 
+  text-decoration: none; 
+  padding: 8px 16px; 
+  color: #B0BEC5; 
+  border-radius: 4px; 
+  transition: background 0.2s; 
+} 
+ 
+/* Appliqué automatiquement par Angular quand la route est active */ 
+a.actif { 
+  color: white; 
+  background: #DD0031; 
+  font-weight: bold; 
+} 
+ 
+a:hover:not(.actif) { 
+  background: rgba(255,255,255,0.1); 
+  color: white; 
+} 
+ 
+Partie B — RouterLink dynamique vers une page detail 
+Pour des liens générés dynamiquement (ex. vers /produits/42), utilisez la syntaxe tableau : 
+<!-- Lien fixe vers une page --> 
+<a routerLink="/produits">Tous les produits</a> 
+ 
+<!-- Lien dynamique avec paramètre (syntaxe tableau) --> 
+<a [routerLink]="['/produits', 5]">Produit #5</a> 
+<!-- Génère : href="/produits/5" --> 
+--- Page 8 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 8 
+ 
+<!-- Dans une boucle @for --> 
+@for (p of produits; track p.id) { 
+  <a [routerLink]="['/produits', p.id]"> 
+    {{ p.nom }} 
+  </a> 
+} 
+ 
+<!-- Lien vers l'accueil (bouton retour) --> 
+<button routerLink="/produits">← Retour à la liste</button> 
+ 
+✅ Résultat attendu 
+Le lien de la page active est mis en surbrillance rouge dans la navbar. 
+Cliquer sur un lien change l'URL sans recharger la page entière. 
+routerLinkActiveOptions exact:true empêche /accueil d'être actif sur toutes les sous -pages. 
+ 
+Questions de compréhension (2) 
+1. À quoi sert [routerLinkActiveOptions]="{exact: true}" sur la route /accueil ? 
+2. Comment ajouter PLUSIEURS classes CSS quand un lien est actif ? 
+3. Quelle est la différence entre routerLink="/produits" et [routerLink]="['/produits', id]" ?  
+  
+--- Page 9 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 9 
+🎯 EXERCICE 3 — Routes avec Paramètres & ActivatedRoute 
+Exercice 3  — Routes paramétrées  🗺️ 20 min 
+Objectif : Créer la liste produits avec liens vers /produits/:id et lire l'id via ActivatedRoute  
+ 
+ 
+Rappel — Paramètres de route 
+{ path: 'produits/:id' }  → ':id' est un segment dynamique 
+ActivatedRoute.snapshot.params['id']  → lit la valeur dans ngOnInit  
++this.id  → convertit string → number (le + devant force la conversion)  
+ 
+Partie A — ProduitService avec interface 
+// produit.service.ts 
+import { Injectable } from '@angular/core'; 
+ 
+export interface Produit { 
+  id: number; 
+  nom: string; 
+  prix: number; 
+  enStock: boolean; 
+  description: string; 
+  categorie: string; 
+} 
+ 
+@Injectable({ providedIn: 'root' }) 
+export class ProduitService { 
+ 
+  private produits: Produit[] = [ 
+    { id: 1, nom: 'Laptop Pro 15',  prix: 8500, enStock: true,  description: 'Processeur 
+i7, 16 Go RAM, SSD 512 Go', categorie: 'Informatique' }, 
+    { id: 2, nom: 'Souris Wireless', prix: 150,  enStock: true,  description: 
+'Ergonomique, sans fil, autonomie 12 mois', categorie: 'Périphérique' }, 
+    { id: 3, nom: 'Clavier Méca',    prix: 300,  enStock: false, description: 'Switches 
+Cherry MX Red, rétroéclairé', categorie: 'Périphérique' }, 
+    { id: 4, nom: 'Écran 4K 27"',    prix: 3200, enStock: true,  description: 'IPS, 144Hz, 
+HDR, USB-C', categorie: 'Moniteur' }, 
+    { id: 5, nom: 'Casque Audio',    prix: 450,  enStock: true,  description: 'Noise 
+cancelling, 30h autonomie', categorie: 'Audio' }, 
+  ]; 
+ 
+  getAll(): Produit[]                   { return this.produits; } 
+  getById(id: number): Produit | undefined { return this.produits.find(p => p.id === id); 
+} 
+  getByCategorie(cat: string): Produit[] { return this.produits.filter(p => p.categorie 
+=== cat); } 
+} 
+ 
+Partie B — ProduitsComponent : liste avec liens 
+// produits.component.ts 
+--- Page 10 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 10 
+import { Component, OnInit } from '@angular/core'; 
+import { RouterLink } from '@angular/router'; 
+import { CommonModule, CurrencyPipe } from '@angular/common'; 
+import { ProduitService, Produit } from '../../produit.service'; 
+ 
+@Component({ 
+  selector: 'app-produits', 
+  standalone: true, 
+  imports: [RouterLink, CommonModule, CurrencyPipe], 
+  templateUrl: './produits.component.html', 
+}) 
+export class ProduitsComponent implements OnInit { 
+  produits: Produit[] = []; 
+ 
+  constructor(private produitService: ProduitService) {} 
+ 
+  ngOnInit(): void { 
+    this.produits = this.produitService.getAll(); 
+  } 
+} 
+ 
+Template de la liste produits 
+<!-- produits.component.html --> 
+<div> 
+  <h1>🏠 Catalogue — {{ produits.length }} produit(s)</h1> 
+ 
+  <div class="grille-produits"> 
+    @for (p of produits; track p.id) { 
+      <div class="carte-produit"> 
+        <h3>{{ p.nom }}</h3> 
+        <p class="categorie">{{ p.categorie }}</p> 
+        <p class="prix">{{ p.prix | currency:'MAD':'code':'1.0-0' }}</p> 
+        <p [class.rupture]="!p.enStock"> 
+          {{ p.enStock ? '🏠 En stock' : '🏠 Rupture' }} 
+        </p> 
+ 
+        <!-- Lien dynamique vers /produits/:id --> 
+        <a [routerLink]="['/produits', p.id]" class="btn-detail"> 
+          Voir le détail → 
+        </a> 
+      </div> 
+    } 
+  </div> 
+</div> 
+ 
+Partie C — DetailProduitComponent : lire le paramètre :id 
+// detail-produit.component.ts 
+import { Component, OnInit } from '@angular/core'; 
+import { ActivatedRoute, RouterLink } from '@angular/router'; 
+import { CommonModule, CurrencyPipe } from '@angular/common'; 
+import { ProduitService, Produit } from '../../produit.service'; 
+ 
+@Component({ 
+  selector: 'app-detail-produit', 
+--- Page 11 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 11 
+  standalone: true, 
+  imports: [RouterLink, CommonModule, CurrencyPipe], 
+  templateUrl: './detail-produit.component.html', 
+}) 
+export class DetailProduitComponent implements OnInit { 
+  id: string = ''; 
+  produit: Produit | undefined; 
+ 
+  constructor( 
+    private route: ActivatedRoute,          // Accès aux paramètres de l'URL 
+    private produitService: ProduitService   // Accès aux données 
+  ) {} 
+ 
+  ngOnInit(): void { 
+    // Lire le paramètre ':id' de l'URL courante 
+    this.id = this.route.snapshot.params['id']; 
+    // +this.id convertit la chaîne '5' en nombre 5 
+    this.produit = this.produitService.getById(+this.id); 
+    console.log('Produit demandé :', this.id, '→', this.produit?.nom); 
+  } 
+} 
+ 
+Template de la page détail 
+<!-- detail-produit.component.html --> 
+<div> 
+  <!-- Bouton retour --> 
+  <a routerLink="/produits" class="btn-retour">← Retour à la liste</a> 
+ 
+  @if (produit) { 
+    <div class="fiche-produit"> 
+      <h1>{{ produit.nom }}</h1> 
+      <p class="categorie">🏠 {{ produit.categorie }}</p> 
+      <p class="description">{{ produit.description }}</p> 
+      <p class="prix">{{ produit.prix | currency:'MAD':'code':'1.0-0' }}</p> 
+      <p> 
+        Disponibilité : 
+        @if (produit.enStock) { <span class="stock-ok">🏠 En stock</span> } 
+        @else { <span class="rupture">🏠 Rupture de stock</span> } 
+      </p> 
+    </div> 
+  } @else { 
+    <div class="not-found"> 
+      <h2>❌ Produit introuvable</h2> 
+      <p>Aucun produit avec l'identifiant : {{ id }}</p> 
+      <a routerLink="/produits">Voir tous les produits</a> 
+    </div> 
+  } 
+</div> 
+ 
+✅ Résultat attendu 
+Cliquer sur 'Voir le détail' navigue vers /produits/1, /produits/2, etc. 
+Le composant détail affiche les informations du produit correspondant à l'id.  
+Taper /produits/999 affiche le message 'Produit introuvable'. 
+ Questions de compréhension (3) 
+1. Pourquoi écrit-on +this.id et pas juste this.id lors de la recherche par id ? 
+--- Page 12 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 12 
+2. Quelle est la différence entre snapshot.params et paramMap.get() ?  
+3. Comment lire un query param (?page=2) avec ActivatedRoute ? 
+4. Si on navigue de /produits/1 vers /produits/2 SANS quitter le composant, 
+   ngOnInit() est-il rappelé ? Comment gérer ce cas ? 
+  
+--- Page 13 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 13 
+🎯 EXERCICE 4 — Navigation Programmée avec Router 
+Exercice 4  — Router.navigate()  🗺️ 15 min 
+Objectif : Naviguer depuis le TypeScript après une action utilisateur 
+ 
+ 
+Quand utiliser Router.navigate() ? 
+🗺️ Après connexion  → rediriger vers /admin 
+🗺️ Après soumission d'un formulaire  → rediriger vers la confirmation 
+🗺️ Après suppression  → retourner à la liste 
+🗺️ Timeout de session  → rediriger vers /login 
+🗺️ Accès non autorisé  → rediriger vers /erreur 
+ 
+Partie A — AuthService (simulation de la connexion) 
+// auth.service.ts 
+import { Injectable } from '@angular/core'; 
+ 
+@Injectable({ providedIn: 'root' }) 
+export class AuthService { 
+  private _connecte = false; 
+  private _utilisateur = ''; 
+ 
+  estConnecte(): boolean    { return this._connecte; } 
+  getUtilisateur(): string  { return this._utilisateur; } 
+ 
+  connecter(email: string): void { 
+    this._connecte    = true; 
+    this._utilisateur = email; 
+    console.log('✅ Connecté :', email); 
+  } 
+ 
+  deconnecter(): void { 
+    this._connecte    = false; 
+    this._utilisateur = ''; 
+    console.log('🏠 Déconnecté'); 
+  } 
+} 
+ 
+Partie B — LoginComponent avec navigation après connexion 
+// login.component.ts 
+import { Component } from '@angular/core'; 
+import { Router } from '@angular/router'; 
+import { FormsModule } from '@angular/forms'; 
+import { AuthService } from '../../auth.service'; 
+ 
+@Component({ 
+  selector: 'app-login', 
+  standalone: true, 
+--- Page 14 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 14 
+  imports: [FormsModule], 
+  templateUrl: './login.component.html', 
+}) 
+export class LoginComponent { 
+  email    = ''; 
+  password = ''; 
+  erreur   = ''; 
+ 
+  constructor( 
+    private router:      Router,       // Pour naviguer 
+    private authService: AuthService   // Pour gérer la connexion 
+  ) {} 
+ 
+  connecter(): void { 
+    // Validation simplifiée 
+    if (!this.email || !this.password) { 
+      this.erreur = 'Veuillez remplir tous les champs.'; 
+      return; 
+    } 
+ 
+    // Simulation : tout email/mot de passe est accepté 
+    this.authService.connecter(this.email); 
+ 
+    // Navigation programmée vers /admin après connexion 
+    this.router.navigate(['/admin']); 
+  } 
+ 
+  annuler(): void { 
+    // Retourner à l'accueil sans se connecter 
+    this.router.navigate(['/accueil']); 
+  } 
+} 
+ 
+Template du formulaire de connexion 
+<!-- login.component.html --> 
+<div class="login-container"> 
+  <h1>🏠 Connexion</h1> 
+ 
+  @if (erreur) { 
+    <div class="erreur">{{ erreur }}</div> 
+  } 
+ 
+  <form (ngSubmit)="connecter()"> 
+    <input [(ngModel)]="email" 
+           name="email" 
+           type="email" 
+           placeholder="Adresse email" required> 
+ 
+    <input [(ngModel)]="password" 
+           name="password" 
+           type="password" 
+           placeholder="Mot de passe" required> 
+ 
+    <button type="submit">🏠 Se connecter</button> 
+    <button type="button" (click)="annuler()">❌ Annuler</button> 
+  </form> 
+ 
+--- Page 15 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 15 
+  <p>Essayez n'importe quel email/mot de passe pour tester.</p> 
+</div> 
+ 
+Partie C — ContactComponent : naviguer après soumission 
+// contact.component.ts 
+import { Component } from '@angular/core'; 
+import { Router } from '@angular/router'; 
+import { FormsModule } from '@angular/forms'; 
+ 
+@Component({ 
+  selector: 'app-contact', 
+  standalone: true, 
+  imports: [FormsModule], 
+  templateUrl: './contact.component.html', 
+}) 
+export class ContactComponent { 
+  nom     = ''; 
+  email   = ''; 
+  message = ''; 
+ 
+  constructor(private router: Router) {} 
+ 
+  envoyer(): void { 
+    if (this.nom && this.email && this.message) { 
+      console.log('Message envoyé :', { nom: this.nom, email: this.email }); 
+      // Naviguer vers l'accueil après envoi 
+      this.router.navigate(['/accueil']); 
+    } 
+  } 
+ 
+  // Navigation avec query params 
+  rechercherProduit(terme: string): void { 
+    this.router.navigate(['/produits'], { 
+      queryParams: { q: terme, tri: 'prix' } 
+    }); 
+    // Génère : /produits?q=laptop&tri=prix 
+  } 
+} 
+ 
+✅ Résultat attendu 
+Après avoir cliqué Se connecter, l'URL change vers /admin. 
+Le bouton Annuler redirige vers /accueil. 
+Après envoi du formulaire contact, l'application navigue vers /accueil. 
+ 
+Questions de compréhension (4) 
+1. Quelle est la différence entre router.navigate(['/admin']) et router.navigateByUrl('/admin') ?  
+2. Comment naviguer de manière relative depuis la route courante ? 
+3. Comment lire un query param depuis un autre composant ? 
+  
+--- Page 16 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 16 
+🎯 EXERCICE 5 — Routes Imbriquées & Lazy Loading 
+Exercice 5  — Routes children & Lazy Loading  🗺️ 15 min 
+Objectif : Créer des sous-routes dans la section Admin et découvrir le chargement différé 
+ 
+Partie A — Routes imbriquées (Children) 
+Les routes imbriquées permettent d'avoir des sous-routes dans un composant parent. Ajoutez les composants 
+enfants de l'admin : 
+ng generate component pages/admin/admin-dashboard 
+ng generate component pages/admin/admin-users 
+ng generate component pages/admin/admin-produits 
+ 
+Mettez à jour app.routes.ts avec la configuration children : 
+// app.routes.ts — Routes imbriquées 
+import { AdminDashboardComponent } from './pages/admin/admin-dashboard/admin-
+dashboard.component'; 
+import { AdminUsersComponent }     from './pages/admin/admin-users/admin-users.component'; 
+import { AdminProduitsComponent }  from './pages/admin/admin-produits/admin-
+produits.component'; 
+ 
+{ path: 'admin', 
+  component: AdminComponent, 
+  canActivate: [authGuard],         // Protège TOUTES les sous-routes 
+  children: [ 
+    { path: '',         component: AdminDashboardComponent }, // /admin 
+    { path: 'users',    component: AdminUsersComponent     }, // /admin/users 
+    { path: 'produits', component: AdminProduitsComponent  }, // /admin/produits 
+  ] 
+}, 
+ 
+// URLs générées : 
+// /admin           → AdminDashboardComponent 
+// /admin/users     → AdminUsersComponent 
+// /admin/produits  → AdminProduitsComponent 
+ 
+Le composant AdminComponent doit avoir son propre <router-outlet> pour les enfants : 
+// admin.component.ts 
+import { Component } from '@angular/core'; 
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router'; 
+import { AuthService } from '../../auth.service'; 
+ 
+@Component({ 
+  selector: 'app-admin', 
+  standalone: true, 
+  imports: [RouterOutlet, RouterLink, RouterLinkActive], 
+  template: ` 
+    <div class="admin-layout"> 
+      <aside class="admin-sidebar"> 
+        <h2>🏠 Administration</h2> 
+--- Page 17 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 17 
+        <nav> 
+          <a routerLink="/admin" routerLinkActive="actif" 
+             [routerLinkActiveOptions]="{exact:true}"> 
+            🏠 Dashboard 
+          </a> 
+          <a routerLink="/admin/users" routerLinkActive="actif"> 
+            🏠 Utilisateurs 
+          </a> 
+          <a routerLink="/admin/produits" routerLinkActive="actif"> 
+            🏠 Produits 
+          </a> 
+        </nav> 
+        <p>Connecté : {{ authService.getUtilisateur() }}</p> 
+      </aside> 
+ 
+      <main class="admin-content"> 
+        <!-- Les composants enfants s'affichent ici --> 
+        <router-outlet></router-outlet> 
+      </main> 
+    </div> 
+  ` 
+}) 
+export class AdminComponent { 
+  constructor(public authService: AuthService) {} 
+} 
+ 
+Partie B — Lazy Loading avec loadComponent() 
+Le Lazy Loading charge un composant uniquement quand l'utilisateur navigue vers sa route, améliorant les 
+performances de chargement initial : 
+// app.routes.ts — Comparaison Eager vs Lazy 
+ 
+// ❌ Eager Loading (chargé au démarrage) 
+import { AdminComponent } from './pages/admin/admin.component'; 
+{ path: 'admin', component: AdminComponent } 
+ 
+// ✅ Lazy Loading (chargé seulement si on va sur /admin) 
+{ path: 'admin', 
+  loadComponent: () => 
+    import('./pages/admin/admin.component') 
+    .then(m => m.AdminComponent), 
+  canActivate: [authGuard] 
+} 
+ 
+// Le bundle JS d'AdminComponent n'est téléchargé que si l'utilisateur 
+// navigue vers /admin. Cela accélère le chargement initial de l'app. 
+ 
+🎯 Quand utiliser le Lazy Loading ? 
+Toujours sur les sections rarement visitées (Admin, rapports, etc.). 
+Pour les composants lourds chargés avec beaucoup de dépendances. 
+Angular gère automatiquement le fractionnement du bundle (code splitting).  
+ 
+Questions de compréhension (5) 
+1. Quelle est la différence structurelle entre un AppComponent et un AdminComponent ? 
+2. Combien de <router-outlet> peut-on avoir dans une application Angular ? 
+--- Page 18 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 18 
+3. Quand canActivate est sur la route parent, s'applique-t-il aux enfants aussi ? 
+4. Quel est l'avantage principal du Lazy Loading sur une grande application  ? 
+  
+--- Page 19 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 19 
+🎯 EXERCICE 6 — Guard canActivate 
+Exercice 6  — Protection de routes  🗺️ 15 min 
+Objectif : Créer un Guard qui protège /admin et redirige vers /login si non connecté  
+ 
+ 
+Rappel — Fonctionnement d'un Guard 
+Un Guard s'exécute AVANT la navigation vers la route. 
+Il retourne true (accès autorisé) ou un UrlTree (redirection). 
+canActivate est une fonction (CanActivateFn) — c'est le modele standard et recommande en Angular 21. 
+inject() permet d'utiliser des services dans une fonction Guard. 
+ 
+Partie A — Créer auth.guard.ts 
+// auth.guard.ts 
+import { inject } from '@angular/core'; 
+import { Router, CanActivateFn } from '@angular/router'; 
+import { AuthService } from './auth.service'; 
+ 
+// CanActivateFn : type de fonction Guard — recommande en Angular 21 
+export const authGuard: CanActivateFn = (route, state) => { 
+  // inject() permet d'utiliser des services hors d'une classe 
+  const authService = inject(AuthService); 
+  const router      = inject(Router); 
+ 
+  if (authService.estConnecte()) { 
+    return true;   // ✅ Accès autorisé 
+  } 
+ 
+  // ❌ Non connecté : rediriger vers /login 
+  console.log('Guard : accès refusé — redirection vers /login'); 
+  return router.createUrlTree(['/login']); 
+}; 
+ 
+Partie B — Appliquer le Guard dans app.routes.ts 
+// app.routes.ts (extrait) 
+import { authGuard } from './auth.guard'; 
+ 
+export const routes: Routes = [ 
+  { path: 'login',  component: LoginComponent }, 
+  { path: 'accueil', component: AccueilComponent }, 
+  { path: 'produits', component: ProduitsComponent }, 
+  { path: 'produits/:id', component: DetailProduitComponent }, 
+  { path: 'contact', component: ContactComponent }, 
+ 
+  // Route protégée : le Guard est vérifié AVANT d'afficher AdminComponent 
+  { path: 'admin', 
+    component: AdminComponent, 
+    canActivate: [authGuard], 
+--- Page 20 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 20 
+    children: [ 
+      { path: '',         component: AdminDashboardComponent }, 
+      { path: 'users',    component: AdminUsersComponent     }, 
+      { path: 'produits', component: AdminProduitsComponent  }, 
+    ] 
+  }, 
+ 
+  { path: '**', component: PageIntrouvableComponent }, 
+]; 
+ 
+Partie C — Page Admin et bouton de déconnexion 
+// admin-dashboard.component.ts 
+import { Component } from '@angular/core'; 
+import { Router, RouterLink } from '@angular/router'; 
+import { AuthService } from '../../../auth.service'; 
+ 
+@Component({ 
+  selector: 'app-admin-dashboard', 
+  standalone: true, 
+  imports: [RouterLink], 
+  template: ` 
+    <h2>🏠 Tableau de bord Admin</h2> 
+    <p>Bienvenue, <strong>{{ authService.getUtilisateur() }}</strong> !</p> 
+ 
+    <div class="stats"> 
+      <div class="stat-card">Produits : 5</div> 
+      <div class="stat-card">Utilisateurs : 3</div> 
+      <div class="stat-card">Commandes : 12</div> 
+    </div> 
+ 
+    <button (click)="seDeconnecter()"> 
+      🏠 Se déconnecter 
+    </button> 
+  ` 
+}) 
+export class AdminDashboardComponent { 
+  constructor( 
+    public authService: AuthService, 
+    private router: Router 
+  ) {} 
+ 
+  seDeconnecter(): void { 
+    this.authService.deconnecter(); 
+    // Rediriger vers l'accueil après déconnexion 
+    this.router.navigate(['/accueil']); 
+  } 
+} 
+ 
+  
+--- Page 21 ---
+Angular — Séance 4 : Routage & Navigation   |   Pr. CHAKRI Sana 
+2025/2026 Page 21 
+🎯 Erreurs fréquentes & Solutions 
+ 
+❌ Erreur 🎯 Cause ✅ Solution 
+Page blanche au chargement RouterOutlet non importé Ajouter RouterOutlet dans imports:[] 
+routerLink ne fonctionne pas RouterLink non importé Ajouter RouterLink dans imports:[] 
+Lien actif jamais mis en évidence RouterLinkActive absent Ajouter RouterLinkActive dans imports:[] 
+Wildcard intercepte toutes les 
+routes 
+** placé en premier Mettre { path:'**'} TOUJOURS en dernier 
+redirectTo boucle infinie pathMatch:'full' absent Ajouter pathMatch: 'full' sur la route 
+racine 
+id reçu est undefined Nom du paramètre différent Vérifier que :id dans route = 
+params['id'] 
+Guard jamais déclenché canActivate absent dans route Ajouter canActivate: [authGuard] dans la 
+route 
+inject() échoue dans le Guard Guard déclaré comme classe Utiliser une fonction CanActivateFn 
+Rechargement au clic de lien href utilisé au lieu de routerLink Remplacer href par routerLink 
+enfant non affiché dans admin Pas de <router-outlet> dans parent Ajouter RouterOutlet et <router-outlet> 
+dans AdminComponent 
+ 
+ 
+🎯 Récapitulatif — Ce que vous avez pratiqué 
+ 
+Ex. Concept Ce que vous avez appris 
+1 Config. Routes app.routes.ts, provideRouter, redirectTo + pathMatch, wildcard **, <router-outlet> 
+2 RouterLink routerLink vs href, RouterLinkActive, [routerLinkActiveOptions] exact:true 
+3 Routes paramètres /produits/:id, ActivatedRoute.snapshot.params, lien [routerLink]="['/p', id]" 
+4 Nav. programmée Router.navigate(), navigate avec params, queryParams, navigation après formulaire 
+5 Routes imbriquées children[], sous-router-outlet, Lazy Loading avec loadComponent() 
+6 Guard canActivate CanActivateFn, inject(), createUrlTree(), protection /admin → /login 
+ 
