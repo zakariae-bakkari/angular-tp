@@ -1,0 +1,120 @@
+### TP 4 — Routage & Navigation (Angular 21)
+Étudiant : Zakariae Bakkari
+
+========================================================================
+PARTIE 1 : QUESTIONS DE COMPRÉHENSION
+========================================================================
+
+Question 1.1 : Que fait pathMatch: 'full' ? Que se passerait-il sans cet attribut ?
+Réponse : 
+L'attribut `pathMatch: 'full'` indique à Angular qu'il doit comparer de manière exacte l'intégralité du chemin de l'URL courante avec le chemin spécifié (ici, la chaîne vide `''` représentant la racine). 
+Sans cet attribut, le mode de correspondance par défaut est `prefix`. Comme n'importe quelle URL commence techniquement par le préfixe vide `''`, Angular appliquerait immédiatement la redirection de la racine pour chaque tentative de navigation, ce qui provoquerait une boucle de redirection infinie (Error: Infinite redirect detected) ou bloquerait l'accès aux autres pages.
+
+Question 1.2 : Pourquoi faut-il importer RouterOutlet dans imports:[] du composant ?
+Réponse : 
+Depuis l'arrivée des composants autonomes (Standalone Components) dans Angular (v14+ et standardisé v17+), le mécanisme traditionnel des NgModules a été supprimé pour ces composants. Par conséquent, si un composant souhaite utiliser une directive, un sous-composant ou un filtre dans son propre gabarit HTML (template), il doit déclarer explicitement cette dépendance dans son tableau d'importations (`imports: [...]`). Importer `RouterOutlet` est indispensable pour que la balise `<router-outlet>` soit comprise et compilée par Angular comme la zone d'affichage dynamique des routes.
+
+Question 1.3 : Peut-on avoir plusieurs <router-outlet> dans la même application ?
+Réponse : 
+Oui, tout à fait. On a généralement un `<router-outlet>` principal au niveau du composant racine (AppComponent) pour afficher les pages de niveau supérieur (Accueil, Produits, Login...). On peut ensuite imbriquer des `<router-outlet>` enfants dans des composants intermédiaires pour concevoir du routage imbriqué (par exemple, dans `AdminComponent` pour charger ses pages Dashboard, Utilisateurs, Produits). Angular gère aussi le multi-routage parallèle sur un même niveau en utilisant des outlets nommés, comme `<router-outlet name="sidebar">`.
+
+Question 1.4 : Que se passe-t-il si on ne met pas la route ** en dernier ?
+Réponse : 
+Angular parcourt son tableau de configuration des routes dans l'ordre séquentiel (du haut vers le bas) et applique la première route qui correspond à l'URL. La route wildcard `**` correspond à absolument n'importe quelle URL. Si elle est placée en première ou au milieu du tableau, elle interceptera toutes les tentatives de navigation situées en aval, rendant ces pages inaccessibles car l'utilisateur sera immédiatement redirigé ou bloqué sur le composant de page introuvable (404).
+
+------------------------------------------------------------------------
+
+Question 2.1 : À quoi sert [routerLinkActiveOptions]="{exact: true}" sur la route /accueil ?
+Réponse : 
+Par défaut, `routerLinkActive` applique la classe active dès que l'URL courante commence par le chemin défini dans `routerLink` (correspondance de préfixe). Comme l'URL de base `/accueil` ou `/` est techniquement un préfixe de beaucoup d'autres chemins de l'application, le lien Accueil resterait allumé en rouge même si l'utilisateur navigue sur `/produits` ou `/contact`. L'option `{exact: true}` impose à Angular de vérifier que l'URL active correspond à 100% de manière stricte au chemin du lien pour y apposer la classe CSS active.
+
+Question 2.2 : Comment ajouter PLUSIEURS classes CSS quand un lien est actif ?
+Réponse : 
+On peut passer à la directive `routerLinkActive` une chaîne de caractères simple contenant plusieurs classes séparées par des espaces (par exemple, `routerLinkActive="actif-style shadow-glow active"`), ou en liant la directive à un tableau ou un objet de chaînes si l'on a besoin d'une évaluation dynamique (par exemple, `[routerLinkActive]="['actif-primary', 'shadow-soft']"`).
+
+Question 2.3 : Quelle est la différence entre routerLink="/produits" et [routerLink]="['/produits', id]" ?
+Réponse : 
+* `routerLink="/produits"` est une déclaration statique simple. L'URL vers laquelle naviguer est une constante définie directement dans le gabarit.
+* `[routerLink]="['/produits', id]"` utilise le Property Binding d'Angular (les crochets). Elle prend un tableau de segments pour construire dynamiquement l'URL finale. Angular va évaluer l'expression `id` issue du contrôleur TypeScript et générera l'URL résultante (ex: `/produits/3` si `id = 3`).
+
+------------------------------------------------------------------------
+
+Question 3.1 : Pourquoi écrit-on +this.id et pas juste this.id lors de la recherche par id ?
+Réponse : 
+Les valeurs extraites de l'URL à l'aide de l'objet `ActivatedRoute` (via `params` ou `paramMap`) sont obligatoirement extraites sous forme de chaînes de caractères (type `string`). Cependant, l'identifiant des produits déclarés dans notre service de données est de type numérique (type `number`). L'utilisation du signe `+` devant `this.id` est l'opérateur unaire de conversion en JavaScript, qui convertit de façon sûre et compacte la chaîne (ex: `"3"`) en nombre (`3`) afin de réaliser une comparaison stricte (`===`) performante lors de la recherche du produit.
+
+Question 3.2 : Quelle est la différence entre snapshot.params et paramMap.get() ?
+Réponse : 
+* `snapshot.params` est un objet dictionnaire standard qui donne un accès direct et instantané aux paramètres au moment précis de l'initialisation du composant. C'est une simple "photo" statique.
+* `paramMap` est une structure orientée objet qui encapsule les paramètres dans une Map. Elle fournit des méthodes plus sécurisées comme `get('cle')`, `has('cle')` et un meilleur typage. De plus, `paramMap` s'utilise le plus souvent sous forme d'Observable réactif (`this.route.paramMap.subscribe(...)`) pour écouter les modifications des paramètres à la volée.
+
+Question 3.3 : Comment lire un query param (?page=2) avec ActivatedRoute ?
+Réponse : 
+* De manière statique : `const page = this.route.snapshot.queryParams['page'];`
+* De manière dynamique/réactive : 
+  `this.route.queryParams.subscribe(params => { const page = params['page']; });`
+
+Question 3.4 : Si on navigue de /produits/1 vers /produits/2 SANS quitter le composant, ngOnInit() est-il rappelé ? Comment gérer ce cas ?
+Réponse : 
+Non, `ngOnInit()` n'est pas rappelé car le composant `DetailProduitComponent` est déjà affiché à l'écran. Angular réutilise intelligemment la même instance du composant pour optimiser les performances énergétiques et de rendu.
+Pour gérer correctement ce scénario de navigation, il ne faut pas utiliser la snapshot statique, mais s'abonner (subscribe) à l'Observable `paramMap` ou `params` du service `ActivatedRoute` au démarrage du composant :
+```typescript
+this.route.paramMap.subscribe(params => {
+  this.id = params.get('id') || '';
+  this.produit = this.produitService.getById(+this.id);
+});
+```
+
+------------------------------------------------------------------------
+
+Question 4.1 : Quelle est la différence entre router.navigate(['/admin']) et router.navigateByUrl('/admin') ?
+Réponse : 
+* `router.navigate()` reçoit un tableau de segments (ex: `['/admin', 'users', id]`), construit l'URL finale pour vous et prend en charge les résolutions de chemins relatifs via les options (comme `{ relativeTo: this.route }`).
+* `router.navigateByUrl()` exige une chaîne de caractères représentant le chemin d'accès absolu de l'application depuis la racine (ex: `/admin/users/4`). Elle est plus directe mais n'offre aucune flexibilité de chemin relatif.
+
+Question 4.2 : Comment naviguer de manière relative depuis la route courante ?
+Réponse : 
+On passe en option l'attribut `relativeTo` contenant la route active courante (de type `ActivatedRoute`) dans l'appel à `router.navigate` :
+`this.router.navigate(['../dashboard'], { relativeTo: this.route });`
+
+Question 4.3 : Comment lire un query param depuis un autre composant ?
+Réponse : 
+Il suffit d'injecter `ActivatedRoute` dans le constructeur de l'autre composant, puis de lire `this.route.snapshot.queryParams` ou d'écouter les valeurs à l'aide de l'Observable `this.route.queryParams`.
+
+------------------------------------------------------------------------
+
+Question 5.1 : Quelle est la différence structurelle entre un AppComponent et un AdminComponent ?
+Réponse : 
+`AppComponent` est le composant racine suprême de l'application Angular entière. Son gabarit contient la navigation générale, les en-têtes et le `<router-outlet>` principal où se chargent toutes les pages principales.
+`AdminComponent` est un composant intermédiaire de page représentant le tableau de bord d'administration générale. Structurellement, il embarque une navigation interne (Sidebar), un en-tête d'administration, et possède **son propre sous-`<router-outlet>`** interne dans son gabarit pour restituer dynamiquement ses pages enfants (Dashboard, Users, Produits) tout en gardant sa Sidebar visible.
+
+Question 5.2 : Combien de <router-outlet> peut-on avoir dans une application Angular ?
+Réponse : 
+Il n'y a pas de limite technique. Une application de taille industrielle peut imbriquer des dizaines d'outlets pour structurer ses modules (layout global -> layout admin -> layout rapports, etc.). Cependant, à chaque niveau de routage (ou à l'intérieur d'un même composant parent), il n'existe qu'un seul outlet principal par défaut, éventuellement complété par des outlets nommés pour des rendus parallèles spécifiques.
+
+Question 5.3 : Quand canActivate est sur la route parent, s'applique-t-il aux enfants aussi ?
+Réponse : 
+Oui. Lorsque le guard `canActivate` protège une route parente (comme `/admin`), l'ensemble de ses routes enfants (`children`) sont automatiquement sécurisées. Angular n'évaluera pas la navigation vers un enfant et ne téléchargera pas le code associé si la validation de la route parente échoue.
+
+Question 5.4 : Quel est l'avantage principal du Lazy Loading sur une grande application ?
+Réponse : 
+L'avantage principal est l'optimisation spectaculaire des performances de chargement initial de l'application (TTI — Time to Interactive). Au lieu de forcer l'utilisateur à télécharger et compiler le code JS de l'application complète au démarrage (y compris les lourds panneaux d'administration qu'il n'ouvrira peut-être jamais), le Lazy Loading découpe le livrable JS en sous-fichiers autonomes (Chunks). Angular ne téléchargera ces paquets sur le navigateur de l'utilisateur que lorsqu'il demandera explicitement à naviguer vers la route correspondante.
+
+========================================================================
+PARTIE 2 : INSTRUCTIONS D'EXÉCUTION
+========================================================================
+
+Pour exécuter et utiliser cette démonstration de routage Angular 21 :
+
+```bash
+pnpm install
+pnpm dev
+```
+
+1. Ouvrez `http://localhost:4200` dans votre navigateur.
+2. Découvrez le menu de navigation fluide en haut.
+3. Allez sur "Produits" pour voir les fiches, cliquez sur l'une d'elles pour tester la route dynamique `/produits/:id`.
+4. Allez sur "Contact" pour voir la soumission et la recherche dynamique programmée.
+5. Essayez de forcer la navigation vers la page "Admin" : vous serez intercepté par le Guard et redirigé vers "Connexion".
+6. Connectez-vous via le formulaire (identifiants factices acceptés), découvrez le sous-routage d'administration, puis déconnectez-vous.
+7. Tapez une URL erronée (ex: `/test`) pour tester la page Wildcard 404.
