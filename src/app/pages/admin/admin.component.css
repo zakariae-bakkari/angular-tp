@@ -1,0 +1,110 @@
+:host {
+  display: block;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 28px;
+}
+
+.admin-sidebar {
+  background: rgba(255, 250, 242, 0.88);
+  border: 1px solid rgba(27, 29, 34, 0.08);
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 10px 30px rgba(27, 29, 34, 0.02);
+  display: flex;
+  flex-direction: column;
+  height: fit-content;
+  animation: rise-in 480ms ease both;
+}
+
+.admin-sidebar h2 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.35rem;
+  color: #1b1d22;
+  margin: 0 0 24px;
+  letter-spacing: -0.01em;
+  border-bottom: 1px solid rgba(27, 29, 34, 0.06);
+  padding-bottom: 12px;
+}
+
+.admin-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.admin-sidebar a {
+  text-decoration: none;
+  padding: 10px 16px;
+  color: #565d68;
+  font-weight: 550;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-sidebar a.actif {
+  background: #1b1d22;
+  color: #f7f1e8;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(27, 29, 34, 0.1);
+}
+
+.admin-sidebar a:hover:not(.actif) {
+  background: rgba(183, 95, 58, 0.08);
+  color: #b75f3a;
+}
+
+.user-info {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(27, 29, 34, 0.08);
+  font-size: 0.8rem;
+  color: #565d68;
+}
+
+.user-info .user-email {
+  display: block;
+  font-weight: 600;
+  color: #1b1d22;
+  margin-top: 4px;
+  word-break: break-all;
+}
+
+.admin-content {
+  background: rgba(255, 250, 242, 0.88);
+  border: 1px solid rgba(27, 29, 34, 0.08);
+  border-radius: 28px;
+  padding: 36px;
+  box-shadow: 0 16px 40px rgba(27, 29, 34, 0.04);
+  min-height: 400px;
+  animation: rise-in 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 80ms;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 860px) {
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+}
