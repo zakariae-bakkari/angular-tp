@@ -1,0 +1,39 @@
+<!-- Back to Catalogue button -->
+<a routerLink="/produits" class="btn-retour">
+  ← Retour au catalogue
+</a>
+
+@if (produit) {
+  <article class="fiche-produit">
+    <span class="categorie">{{ produit.categorie }}</span>
+    <h1>{{ produit.nom }}</h1>
+    
+    <p class="description">
+      {{ produit.description }}
+      <br/><br/>
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam ac sapien lorem. 
+      Proin pretium pretium tortor, non maximus lacus porta at. In tempor leo sit amet sem 
+      ultricies rhoncus.
+    </p>
+    
+    <div class="spec-box">
+      <span class="prix">{{ produit.prix | currency:'MAD':'code':'1.0-0' }}</span>
+      
+      <div class="stock-status">
+        <span style="font-size: 0.9rem; color: #565d68; font-weight: 500;">Disponibilité :</span>
+        <span class="badge-stock" [class.stock-ok]="produit.enStock" [class.rupture]="!produit.enStock">
+          {{ produit.enStock ? '● En stock dans nos dépôts' : '○ Rupture de stock' }}
+        </span>
+      </div>
+    </div>
+  </article>
+} @else {
+  <!-- Product Not Found Section -->
+  <div class="not-found">
+    <h2>❌ Fiche Produit Introuvable</h2>
+    <p>Aucun produit n'a été répertorié dans notre base de données avec l'identifiant : <strong>{{ id }}</strong></p>
+    <a routerLink="/produits" class="btn-catalog">
+      Consulter tous nos produits disponibles
+    </a>
+  </div>
+}

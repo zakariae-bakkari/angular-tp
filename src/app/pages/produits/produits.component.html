@@ -1,0 +1,75 @@
+<header class="catalog-header">
+  <h1>📦 Catalogue des Produits</h1>
+  <p class="subtitle">Parcourez nos articles technologiques et matériels haut de gamme.</p>
+</header>
+
+<!-- Filter, Search and Sorting Controls -->
+<section class="filter-row">
+  <div class="search-box">
+    <input 
+      type="text" 
+      class="search-input" 
+      [value]="searchQuery" 
+      (input)="onSearchChange($event)" 
+      placeholder="🔍 Rechercher un produit..."
+    />
+  </div>
+
+  <div class="category-tabs">
+    @for (cat of categories; track cat) {
+      <button 
+        type="button" 
+        class="tab-btn" 
+        [class.actif]="selectedCategory === cat" 
+        (click)="updateFilters({ categorie: cat })"
+      >
+        {{ cat }}
+      </button>
+    }
+  </div>
+
+  <div class="sort-box">
+    <label for="sort" style="font-size: 0.88rem; color: #565d68; font-weight: 500;">Trier par :</label>
+    <select 
+      id="sort" 
+      class="sort-select" 
+      [value]="sortBy" 
+      (change)="onSortChange($event)"
+    >
+      <option value="nom">Alphabet (A-Z)</option>
+      <option value="prix-asc">Prix croissant</option>
+      <option value="prix-desc">Prix décroissant</option>
+    </select>
+  </div>
+</section>
+
+<!-- Catalogue Grid View -->
+@if (produits.length > 0) {
+  <div class="grille-produits">
+    @for (p of produits; track p.id) {
+      <article class="carte-produit">
+        <span class="categorie">{{ p.categorie }}</span>
+        <h3>{{ p.nom }}</h3>
+        <p class="desc">{{ p.description }}</p>
+        
+        <div class="card-footer">
+          <span class="prix">{{ p.prix | currency:'MAD':'code':'1.0-0' }}</span>
+          
+          <span class="badge-stock" [class.dispo]="p.enStock" [class.rupture]="!p.enStock">
+            {{ p.enStock ? '● En stock' : '○ Rupture' }}
+          </span>
+        </div>
+
+        <a [routerLink]="['/produits', p.id]" class="btn-detail">
+          Voir la fiche détaillée →
+        </a>
+      </article>
+    }
+  </div>
+} @else {
+  <!-- No Results Found -->
+  <div class="empty-state">
+    <h3>🔍 Aucun produit ne correspond</h3>
+    <p>Essayez de modifier votre recherche ou de changer de catégorie de filtrage.</p>
+  </div>
+}
