@@ -1,37 +1,70 @@
 import { Component } from '@angular/core';
-import { ContactService } from './contact.service';
-import { Contact } from './contact.interface';
-import { ListeContactsComponent } from './liste-contacts/liste-contacts';
-import { FormulaireContactComponent } from './formulaire-contact/formulaire-contact';
-import { StatsContactsComponent } from './stats-contacts/stats-contacts';
+import { RouterOutlet } from '@angular/router';
+import { NavbarComponent } from './shared/navbar/navbar.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ListeContactsComponent, FormulaireContactComponent, StatsContactsComponent],
+  imports: [RouterOutlet, NavbarComponent],
   template: `
-    <div class="container">
-      <h1>📇 Gestionnaire de Contacts Angular 20</h1>
+    <main class="shell">
+      <!-- Glow ambient background orb -->
+      <div class="orb orb-one"></div>
 
-      <!-- Statistiques en haut -->
-      <app-stats-contacts></app-stats-contacts>
+      <!-- Unified elegant header navigation -->
+      <app-navbar></app-navbar>
 
-      <hr />
-
-      <!-- Formulaire d'ajout -->
-      <app-formulaire-contact (contactAjoute)="onContactAjoute($event)"> </app-formulaire-contact>
-
-      <hr />
-
-      <!-- Liste des contacts -->
-      <app-liste-contacts></app-liste-contacts>
-    </div>
+      <!-- Dynamic Page Presentation Workspace -->
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
   `,
-})
-export class App {
-  constructor(private contactService: ContactService) {}
+  styles: [`
+    :host {
+      display: block;
+      width: 100%;
+      min-height: 100vh;
+    }
 
-  onContactAjoute(contact: Contact): void {
-    this.contactService.ajouter(contact);
-  }
-}
+    .shell {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Ambient glowing orbs */
+    .orb {
+      position: fixed;
+      width: 450px;
+      height: 450px;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .orb-one {
+      top: -150px;
+      left: -100px;
+      background: radial-gradient(circle, rgba(183, 95, 58, 0.28) 0%, rgba(183, 95, 58, 0) 70%);
+    }
+
+    .content-wrapper {
+      flex: 1;
+      padding: 32px 0 60px;
+      position: relative;
+      z-index: 10;
+    }
+
+    @media (max-width: 768px) {
+      .content-wrapper {
+        padding: 20px 0 40px;
+      }
+    }
+  `]
+})
+export class App {}
